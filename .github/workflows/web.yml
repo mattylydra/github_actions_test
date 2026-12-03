@@ -1,0 +1,72 @@
+name: web
+on: push
+
+defaults:
+  run:
+    working-directory: ./page_sample
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      
+      - name: code check out
+        uses: actions/checkout@v7
+      - run: echo "Hello world"
+      - name: setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26.x'
+      - run: npm ci
+      - run: npm run build
+      # - run: dotnet build
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: code check out
+        uses: actions/checkout@v7
+      - name: test the code
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26.x'
+      - run: npm ci
+      - run: npm run test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    
+    environment:
+      name: github-pages
+      url: ${{steps.deployment.outputs.page_url}}
+
+    steps:
+      - name: code check out
+        uses: actions/checkout@v7
+      - name: Build the code
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26.x'
+      - run: npm ci
+      - run: npm run build
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          # upload entire directory
+          path: './dist/page_sample/browser'
+      - name: Deploy artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      
