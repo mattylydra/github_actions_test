@@ -8,4 +8,4 @@ jobs:
     steps:
       - name: code check out
         uses: actions/checkout@v7
-      - run: echo "Hello world ${cat Program.cs}"
+      - run: echo "Hello world $(cat Program.cs)"
