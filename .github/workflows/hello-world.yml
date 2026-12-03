@@ -1,11 +1,16 @@
 name: hello-world
 on: push
 
+defaults:
+  run:
+    working-directory: .
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
+      
       - name: code check out
         uses: actions/checkout@v7
       - run: echo "Hello world $(cat Program.cs)"
