@@ -2,7 +2,7 @@ name: hello-world
 on: push
 
 jobs:
-  first-job:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -14,3 +14,20 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: code check out
+        uses: actions/checkout@v7
+      - run: echo "Hello world $(cat Program.cs)"
+      - name: use dotnet
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: test dotnet 
+        working-directory: ./github_actions_test.Tests  
+        run: dotnet test
+          
